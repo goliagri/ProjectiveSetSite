@@ -1,0 +1,61 @@
+# Code Review and Suggested Changes
+
+## Critical Issues & Blockers
+
+### 1. Global State Accumulation (APP BREAKING)
+**Issue:** The `create_game` view in `game_board/views.py` creates new `Card` and `PlayPosition` objects every time it is called, but **never deletes** the old ones.
+**Impact:**
+- The game state is global and shared between all users (Singleton).
+- Every time a user clicks "Start Game", 63 new cards and 7 new positions are added to the database.
+- `render_board` displays *all* positions ever created. After 2 games, the board shows 14 cards. After 10 games, 70 cards.
+- **The game is unplayable after the very first run.**
+**Suggestion:**
+- Create a `Game` model to encapsulate the state of a single match.
+- Associate `Card` and `PlayPosition` with a specific `Game` instance via ForeignKey.
+- Ensure views filter by the active `Game`.
+
+### 2. Missing Core Gameplay Logic
+**Issue:** The application allows selecting cards but has **no implementation** for:
+- Verifying if the selected cards form a valid Set.
+- Claiming a Set.
+- Scoring points.
+- Replacing claimed cards.
+- Winning/Ending the game.
+**Impact:** It is impossible to actually play the game. It is currently just a card viewer.
+**Suggestion:** Implement a "Claim Set" view and button. Add the logic to validate the set (using the bitwise properties), remove the cards, update score, and deal new cards.
+
+### 3. Logic Bug in Card Distribution (Duplicate Cards)
+**Issue:** `_fill_empty_pos` uses `random.choices`, which samples *with replacement*.
+**Impact:** The same card can be dealt to multiple positions on the board. This violates the rules of Set where every card must be unique.
+**Suggestion:** Use `random.sample` to ensure unique selection.
+
+### 4. Missing Migrations
+**Issue:** None of the apps (`game_board`, `menu`) have migration files.
+**Impact:** The database tables cannot be created in a standard deployment. `migrate` command fails or does nothing.
+**Suggestion:** Run `python manage.py makemigrations` for all apps and commit the result.
+
+### 5. Missing Dependencies
+**Issue:** `environment.yml` is empty.
+**Impact:** The application cannot be installed or run.
+**Suggestion:** Create a `requirements.txt` with `django` and `psycopg2-binary`.
+
+## Security Vulnerabilities
+
+### 1. Hardcoded Secrets & Debug Mode
+**Issue:** `SECRET_KEY`, database credentials, and `DEBUG=True` are hardcoded in `settings.py`.
+**Impact:** Critical security risk if exposed to the internet.
+**Suggestion:** Use `python-dotenv` or `os.environ` to load these values from environment variables.
+
+## Code Quality & Cleanup
+
+### 1. Confusing Project Structure
+**Issue:** An empty app named `settings` exists, conflicting with the Django `settings` module concept.
+**Suggestion:** Delete the `settings` app.
+
+### 2. View Best Practices
+**Issue:** `card_selected` modifies state (toggle selection) but is reachable via GET request (if not protected).
+**Suggestion:** Use `@require_POST` decorator.
+
+### 3. Unused Code
+**Issue:** `class cardFactory` in `views.py` is unused.
+**Suggestion:** Remove it.
