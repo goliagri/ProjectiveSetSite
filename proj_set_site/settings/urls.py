@@ -3,4 +3,5 @@ from . import views
 
 app_name = "settings"
 urlpatterns = [
+    path("", views.settings_home, name="home"),
 ]

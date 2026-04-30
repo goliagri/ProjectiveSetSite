@@ -4,5 +4,7 @@
     {% csrf_token %}
         <li> <button type="submit"> Start Game </button></li>
     </form>
-    <li> <button type="button"> Settings </button></li>
+    <form action="{% url 'menu:open_settings' %}" method="get">
+        <li> <button type="submit"> Settings </button></li>
+    </form>
 </ul>
