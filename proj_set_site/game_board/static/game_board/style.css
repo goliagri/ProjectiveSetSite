@@ -1,6 +1,6 @@
 :root {
     --pt_dist_from_edge: 15px;
-  }
+}
 
 .card-display {
     display: grid;
@@ -14,12 +14,20 @@
     margin: 5px;
 }
 
+.card-display.card-selected {
+    box-shadow: 0 0 5px rgba(255, 0, 0, 0.3);
+}
+
+.card-display.card-empty {
+    background-color: #f2f2f2;
+}
+
 .circle {
     width: 50px;
     height: 50px;
     border-radius: 50%;
     position: absolute;
-    display: none; /* circles are hidden by default */
+    display: none;
 }
 
 .circle.red {
@@ -50,17 +58,16 @@
 
 .circle.purple {
     background-color: purple;
-    bottom:  var(--pt_dist_from_edge);
-    left:  var(--pt_dist_from_edge);
+    bottom: var(--pt_dist_from_edge);
+    left: var(--pt_dist_from_edge);
 }
 
 .circle.orange {
     background-color: orange;
-    bottom:  var(--pt_dist_from_edge);
-    right:  var(--pt_dist_from_edge);
+    bottom: var(--pt_dist_from_edge);
+    right: var(--pt_dist_from_edge);
 }
 
-/* Add this class to a circle to make it visible */
 .circle.visible {
     display: block;
-}   
+}
